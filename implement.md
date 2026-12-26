@@ -13,13 +13,13 @@
 ## 2. 技术结构
 
 - **前端：** Vue，提供学生页面和管理员页面；用路由守卫限制页面访问。
-- **后端：** Spring Boot REST API；按 Controller、Service、Repository 分层。
+- **后端：** Spring Boot REST API；由 `ApiController` 和 `AuthController` 直接处理接口、业务判断和 JDBC 访问，不额外拆 Service、Repository 层。
 - **数据库：** 本地开发使用文件型 H2，保存账号、兼职、申请、消息和评价，开箱即可运行；部署时可切换到 MySQL。
 - **认证：** Spring Security；密码使用 BCrypt 加密，登录后返回访问令牌。管理员账号通过初始化脚本创建。
 
 ```text
 frontend/  Vue 页面、路由、API 请求
-backend/   Spring Boot API、业务逻辑、数据访问
+backend/   Spring Boot 应用、两个 Controller、初始化和安全配置
 ```
 
 ## 3. 数据模型

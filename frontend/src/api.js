@@ -44,6 +44,9 @@ export async function api(path, options = {}) {
     } catch {
       // Keep the simple fallback when the server returns no JSON body.
     }
+    if (response.status === 409 && /^\/jobs\/\d+\/applications$/.test(path)) {
+      message = '你已经申请过这个兼职，可在“我的申请”中查看进度。'
+    }
     throw new Error(message)
   }
   if (response.status === 204) return null

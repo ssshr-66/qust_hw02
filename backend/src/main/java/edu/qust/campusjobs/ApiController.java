@@ -1,6 +1,7 @@
 package edu.qust.campusjobs;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -96,11 +97,15 @@ public class ApiController {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM application WHERE job_id = ? AND student_id = ?",
                 Integer.class, jobId, student.id());
         if (count != null && count > 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "你已经申请过这个兼职");
-        long id = insert("INSERT INTO application(job_id, student_id, status) VALUES (?, ?, 'PENDING')", statement -> {
-            statement.setLong(1, jobId);
-            statement.setLong(2, student.id());
-        });
-        return findApplication(id);
+        try {
+            long id = insert("INSERT INTO application(job_id, student_id, status) VALUES (?, ?, 'PENDING')", statement -> {
+                statement.setLong(1, jobId);
+                statement.setLong(2, student.id());
+            });
+            return findApplication(id);
+        } catch (DuplicateKeyException exception) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "你已经申请过这个兼职");
+        }
     }
 
     @GetMapping("/me/applications")

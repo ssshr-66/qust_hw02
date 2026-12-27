@@ -15,16 +15,12 @@ onMounted(async () => {
   if (!isEdit.value) return
   loading.value = true
   try {
-    Object.assign(form, await api(`/jobs/${route.params.id}`))
+    const jobs = await api('/admin/jobs')
+    const job = jobs.find((item) => item.id === Number(route.params.id))
+    if (!job) throw new Error('没有找到这条兼职信息')
+    Object.assign(form, job)
   } catch (err) {
-    try {
-      const jobs = await api('/admin/jobs')
-      const job = jobs.find((item) => item.id === Number(route.params.id))
-      if (!job) throw err
-      Object.assign(form, job)
-    } catch {
-      error.value = err.message
-    }
+    error.value = err.message
   } finally {
     loading.value = false
   }

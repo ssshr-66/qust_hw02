@@ -30,9 +30,6 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const session = getSession()
-  if (to.meta.guest && session?.user) {
-    return session.user.role === 'ADMIN' ? '/admin/jobs' : '/jobs'
-  }
   if ((to.meta.auth || to.meta.role) && !session?.token) {
     return { path: '/login', query: { next: to.fullPath } }
   }

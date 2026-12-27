@@ -28,7 +28,16 @@ export async function api(path, options = {}) {
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   })
   if (!response.ok) {
+    if (response.status === 401 && !['/auth/login', '/auth/register'].includes(path)) {
+      clearSession()
+      const currentPage = `${window.location.pathname}${window.location.search}`
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
+        window.location.replace(`/login?next=${encodeURIComponent(currentPage)}`)
+      }
+      throw new Error('登录状态已失效，请重新登录')
+    }
     let message = '请求失败，请稍后重试'
+    if (response.status === 403) message = '当前账号没有权限访问此功能'
     try {
       const payload = await response.json()
       message = payload.detail || payload.message || message
